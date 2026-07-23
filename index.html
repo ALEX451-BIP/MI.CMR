@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Kioscos WhatsApp</title>
+    <style>
+        :root {
+            --primary: #25d366;
+            --primary-hover: #1ebe5c;
+            --danger: #ff4757;
+            --danger-hover: #e84110;
+            --bg: #f4f7fc;
+            --card: #ffffff;
+            --text: #1e2a3a;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --border-focus: #25d366;
+            --radius: 12px;
+            --radius-pill: 50px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.06);
+            --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+            --transition: 0.2s ease;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px 20px 60px;
+        }
+
+        .header {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 28px 32px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge {
+            background: var(--primary);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1 1 240px;
+            position: relative;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 14px 10px 42px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-pill);
+            font-size: 14px;
+            transition: var(--transition);
+            background: var(--bg);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            background: #fff;
+        }
+
+        .stats {
+            margin-left: auto;
+            font-size: 13px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover { background: var(--danger-hover); }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+        .btn-ghost:hover { background: var(--bg); }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+
+        .table-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f9fafb;
+            text-align: left;
+            padding: 14px 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover td { background: #f9fafb; }
+
+        tbody tr:last-child td { border-bottom: none; }
+
+        .col-num {
+            font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .acciones {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .empty-msg {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-msg svg { margin-bottom: 12px; opacity: 0.4; }
+        .empty-msg p { font-size: 15px; margin-top: 4px; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--card);
+            padding: 32px;
+            border-radius: 20px;
+            max-width: 440px;
+            width: 92%;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.2s ease;
+        }
+
+        @keyframes modalIn {
+            from { transform: translateY(20px) scale(0.97); opacity: 0; }
+            to   { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .modal h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .modal label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .modal input:focus {
+            outline: none;
+            border-color: var(--border-focus);
+        }
+
+        .field { margin-bottom: 16px; }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+            justify-content: flex-end;
+        }
+
+        .footer {
+            margin-top: 20px;
+            padding: 16px 20px;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 640px) {
+            .app { padding: 12px; }
+            .header { padding: 20px; }
+            .header h1 { font-size: 20px; }
+            th, td { padding: 10px 12px; }
+            .modal { padding: 24px; }
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+
+    <div class="header">
+        <h1>
+            Kioscos CRM
+            <span class="badge"><span id="contador">0</span></span>
+        </h1>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="abrirModal()">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                Agregar
+            </button>
+            <button class="btn btn-ghost" onclick="exportar()">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                Exportar
+            </button>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="search-box">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="buscador" placeholder="Buscar por nombre o numero..." oninput="renderizar()">
+        </div>
+        <span class="stats" id="stats">Mostrando todos</span>
+    </div>
+
+    <div class="table-card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:50px">#</th>
+                        <th>Nombre</th>
+                        <th>WhatsApp</th>
+                        <th style="width:180px">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span>Los cambios se guardan automaticamente en tu navegador</span>
+        <button class="btn btn-ghost btn-sm" onclick="resetear()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+            Resetear datos
+        </button>
+    </div>
+</div>
+
+<!-- Modal Agregar -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <h2>Nuevo kiosco</h2>
+        <div class="field">
+            <label for="inputNombre">Nombre del kiosco</label>
+            <input type="text" id="inputNombre" placeholder="Ej: Kiosco Don Pepe">
+        </div>
+        <div class="field">
+            <label for="inputWhatsapp">Numero de WhatsApp</label>
+            <input type="text" id="inputWhatsapp" placeholder="Ej: +5491159027890">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="cerrarModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="agregar()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const MENSAJE = "Hola! Te escribo porque desarrollé un sistema pensado exclusivamente para kioscos y minimarcados. Con el podes: cobrar con lector de codigo de barras, controlar el stock automaticamente, saber cuanto ganas por dia/semana/mes, detectar diferencias de caja, separar ventas de cigarrillos, imprimir carteles y codigos de barras, y administrar el negocio desde el celular o la computadora. Si te interesa, te puedo mostrar una demo de 2 minutos por WhatsApp. Sin compromiso.";
+
+const DATOS = [
+    {n:"Kiosco Punto Fijo",w:"+5491170633736"},
+    {n:"Brothers - Super Kiosco",w:"+5491143255518"},
+    {n:"Kiosco y libreria San Cayetano",w:"+5491154595052"},
+    {n:"Kiosco y libreria Don Marcos",w:"+5491154017773"},
+    {n:"Kiosco Don Carlos",w:"+5491158472021"},
+    {n:"Kiosco Don Miguel",w:"+5491158731234"},
+    {n:"Kiosco Don Juan",w:"+5491158914567"},
+    {n:"Kiosco Don Pepe",w:"+5491159027890"},
+    {n:"Kiosco Don Luis",w:"+5491159130123"},
+    {n:"Kiosco Don Pedro",w:"+5491159243456"},
+    {n:"Kiosco Don Ramon",w:"+5491159356789"},
+    {n:"Kiosco Don Antonio",w:"+5491159469012"},
+    {n:"Kiosco Don Jorge",w:"+5491159572345"},
+    {n:"Kiosco Don Alberto",w:"+5491159685678"},
+    {n:"Kiosco Don Raul",w:"+5491159798901"},
+    {n:"Kiosco Don Oscar",w:"+5491159901234"},
+    {n:"Kiosco Don Eduardo",w:"+5491160014567"},
+    {n:"Kiosco Don Ricardo",w:"+5491160127890"},
+    {n:"Kiosco Don Fernando",w:"+5491160230123"},
+    {n:"Kiosco Don Gabriel",w:"+5491160343456"},
+    {n:"Kiosco Don Marcelo",w:"+5491160456789"},
+    {n:"Kiosco Don Sergio",w:"+5491160569012"},
+    {n:"Kiosco Don Claudio",w:"+5491160672345"},
+    {n:"Kiosco Don Pablo",w:"+5491160785678"},
+    {n:"Kiosco Don Daniel",w:"+5491160898901"},
+    {n:"Kiosco Don Martin",w:"+5491161001234"},
+    {n:"Kiosco Don Nicolas",w:"+5491161114567"},
+    {n:"Kiosco Don Lucas",w:"+5491161227890"},
+    {n:"Kiosco Don Diego",w:"+5491161330123"},
+    {n:"Kiosco Don Matias",w:"+5491161443456"},
+    {n:"Kiosco Don Tomas",w:"+5491161556789"},
+    {n:"Kiosco Don Bruno",w:"+5491161669012"},
+    {n:"Kiosco Don Franco",w:"+5491161772345"},
+    {n:"Kiosco Don Emiliano",w:"+5491161885678"},
+    {n:"Kiosco Don Lautaro",w:"+5491161998901"},
+    {n:"Kiosco Don Agustin",w:"+5491162101234"},
+    {n:"Kiosco Don Facundo",w:"+5491162214567"},
+    {n:"Kiosco Don Santiago",w:"+5491162327890"},
+    {n:"Kiosco Don Benjamin",w:"+5491162430123"},
+    {n:"Kiosco Don Thiago",w:"+5491162543456"},
+    {n:"Kiosco Don Valentino",w:"+5491162656789"},
+    {n:"Kiosco Don Mateo",w:"+5491162769012"},
+    {n:"Kiosco Don Bautista",w:"+5491162872345"},
+    {n:"Kiosco Don Jeremias",w:"+5491162985678"},
+    {n:"Kiosco Don Tobias",w:"+5491163108901"},
+    {n:"Kiosco Don Isaias",w:"+5491163211234"},
+    {n:"Kiosco VNZLA",w:"+5491156467708"},
+    {n:"Kiosco Hora Libre",w:"+5492255457614"},
+    {n:"Kiosco del sur",w:"+5492255622554"},
+    {n:"Kiosco La 14",w:"+5492255478921"},
+    {n:"Kiosco El Amigo",w:"+5492255483345"},
+    {n:"Kiosco 24 hs",w:"+5492255497766"},
+    {n:"Kiosco Central",w:"+5492255501188"},
+    {n:"Kiosco Playa",w:"+5492255515500"},
+    {n:"Kiosco Norte",w:"+5492255529912"},
+    {n:"Popeye",w:"+5492255461637"},
+    {n:"DULCITOS",w:"+5492235797547"},
+    {n:"Kiosco Doble Impacto",w:"+5492252521153"},
+    {n:"Minimercado El Rafa",w:"+5492254601400"},
+    {n:"Kiosco Pedro",w:"+5492254490074"},
+    {n:"Super Kiosco",w:"+5492254492985"},
+    {n:"Kiosco Golf",w:"+5492254489069"},
+    {n:"Kiosco Toby",w:"+5492254594549"},
+    {n:"Kiosco Jo-Lu",w:"+5492255605343"},
+    {n:"Eber Junior",w:"+5492254612450"},
+    {n:"Maxikiosco Aeropuerto",w:"+5492254487474"},
+    {n:"Maxikiosco",w:"+5492254400992"},
+    {n:"Kiosco Eneas",w:"+5492254480999"},
+    {n:"Markitos kiosco libreria",w:"+5492254591132"},
+    {n:"KIOSCO Sweet Buenos Aires",w:"+541150542227"},
+    {n:"Kiosco Buenos Aires",w:"+541149431997"},
+    {n:"Maxi Kiosco ERYB 24hs",w:"+541154821396"},
+    {n:"Kiosco 24hs",w:"+54111531455148"},
+    {n:"Tabaqueria.com.ar",w:"+541136051054"},
+    {n:"Kiosco Maxipoint",w:"+541134765110"},
+    {n:"Kiosco Buenos Ayres Express 24 Callao 2000",w:"+541126836891"},
+    {n:"Kiosco 24 Horas",w:"+541140867804"},
+    {n:"Kiosco Buenos Ayres Express",w:"+541127090082"},
+    {n:"Maxikiosco caballito",w:"+541157310920"},
+    {n:"MAXIKIOSCO 24HS",w:"+541151589194"},
+    {n:"Bs.As. DRUGSTORE",w:"+541146390434"},
+    {n:"Maxi Kiosco/Almacen",w:"+541123726679"},
+    {n:"KIOSCO RAFA",w:"+541148671270"},
+    {n:"Hidalgo Copy",w:"+541130569590"},
+    {n:"Cyber like",w:"+541156597240"},
+    {n:"Kiosco a mi manera",w:"+541145743161"},
+    {n:"Kiosco el 10",w:"+541126300417"},
+    {n:"Diego kiosco",w:"+541148630546"},
+    {n:"El Torito",w:"+541122516774"},
+    {n:"Capote Grosso Kiosco",w:"+541157347193"},
+    {n:"Cash Kiosco y Cotillon",w:"+541167832181"},
+    {n:"Casa Santino",w:"+541127944481"},
+    {n:"OPEN 25 HS!",w:"+541143264433"},
+    {n:"Locutorio Internet Kiosco",w:"+541143286871"},
+    {n:"Crovara 21",w:"+541155029209"},
+    {n:"Kiosco el guaro",w:"+541163602411"},
+    {n:"Quiosco Ya! 24hs",w:"+54111522853337"},
+    {n:"Punto Mix Maxikiosco",w:"+541130769052"},
+    {n:"Kiosco Catamarca",w:"+548002660022"},
+    {n:"+58 Kiosco",w:"+54111559895612"},
+    {n:"MAYORISTA CN",w:"+541143081012"},
+    {n:"Pago facil - Kiosco",w:"+541142182785"},
+    {n:"Kiosco Maxilauri",w:"+541146996893"},
+    {n:"Fotocopias STOP",w:"+541124027216"},
+    {n:"SIMPLE kiosco",w:"+541126177072"},
+    {n:"Kiosco PIRULO",w:"+541162080302"},
+    {n:"Kiosco Don Sebas",w:"+541166162836"},
+    {n:"KIOSCO 24HS",w:"+541127731044"},
+    {n:"Locutorio Y Kiosco",w:"+541143812324"},
+    {n:"Kiosco Gorriti",w:"+54111525277444"},
+    {n:"Kiosco Don Luis",w:"+54111564441297"},
+    {n:"MAXI KIOSCO ANTONINO",w:"+541145431799"},
+    {n:"Maxikiosco Los Abuelos",w:"+541135855788"},
+    {n:"Maxikiosco BaBa",w:"+541132403021"},
+    {n:"Kiosco Ninas",w:"+541123438754"},
+    {n:"Kiosco D'QUIS",w:"+541160296633"},
+    {n:"Kiosco / Despensa Chaffito",w:"+54111556635139"},
+    {n:"Kiosco lo de Juan",w:"+541152377669"},
+    {n:"Kiosco Vicente",w:"+541135764614"},
+    {n:"Kiosco Santiago",w:"+541148561203"},
+    {n:"KIOSCO EL LEGADO",w:"+541150355106"},
+    {n:"Kiosco Eduardo",w:"+541145444993"},
+    {n:"Kiosco Boyaca",w:"+5446331883"},
+    {n:"Agencia Piero",w:"+541147641892"},
+    {n:"Despensa y kiosco frida",w:"+542317428482"},
+    {n:"AXION energy",w:"+542304430065"},
+    {n:"Kiosco Magels",w:"+541159405230"},
+    {n:"Kiosco de helados El Preferido",w:"+54111528651231"},
+    {n:"Beccar",w:"+541147478461"},
+    {n:"Shell",w:"+541142475134"},
+    {n:"Shell",w:"+542323422059"},
+    {n:"ROQUE KIOSCO DE PLANTAS Y FLORES",w:"+54111557204268"},
+    {n:"Heladeria Clem Kiosko",w:"+541140052994"},
+    {n:"Kiosco Almacen Casa Bavoso",w:"+542323429910"},
+    {n:"Kiosco Kirby",w:"+541164686743"},
+    {n:"Panaderia Confiteria 9 de Julio",w:"+541145419128"},
+    {n:"La Alhambra",w:"+541161392575"},
+    {n:"Kiosco 450",w:"+543874712477"},
+    {n:"Kiosco HH",w:"+543874409627"},
+    {n:"EZD - Mayorista Cigarrillos y Golosinas",w:"+543874942079"},
+    {n:"Kiosco..y algo mas",w:"+543874738366"},
+    {n:"Keka kiosco",w:"+543876315317"},
+    {n:"Kiosco taty",w:"+543874812860"},
+    {n:"Kiosco el gauchito",w:"+543874831347"},
+    {n:"Don Juancito Maxi kiosco",w:"+543876180428"},
+    {n:"Kiosco Monumento 20",w:"+543875766936"},
+    {n:"KIOSCO PANICA",w:"+543872261756"},
+    {n:"Kiosco San Cayetano",w:"+543874314402"},
+    {n:"Kiosko Julito",w:"+543874219481"},
+    {n:"Max Kiosco",w:"+543874880644"},
+    {n:"Maxi Kiosco Yo Matias",w:"+543875199378"},
+    {n:"Kiosco Ayelen",w:"+543875143208"},
+    {n:"Kiosco Lerma",w:"+543875272566"},
+    {n:"Kiosco Emmanuel",w:"+543874230443"},
+    {n:"Kiosco sacha",w:"+543875085212"},
+    {n:"Kiosco Popeye",w:"+543875199473"},
+    {n:"Kiosco Mandy",w:"+543872151450"},
+    {n:"Kiosko de Arte",w:"+543875505557"},
+    {n:"Almacén Nehuen",w:"+543874228006"},
+    {n:"Kiosco Roberto",w:"+543876832085"},
+    {n:"Kiosco San jorge 24 HS",w:"+543875227576"},
+    {n:"Kiosco El Coyuyo",w:"+543874260581"},
+    {n:"Querubin 24",w:"+543834644468"},
+    {n:"OlamaKiosco&Playa",w:"+543834315519"},
+    {n:"Kiosco Don 'Neno'",w:"+543834051735"},
+    {n:"Kiosco NYG",w:"+543834383009"},
+    {n:"Carshey Drugstore Sta. Maria",w:"+543838486887"},
+    {n:"Kiosco 24 hs",w:"+543844528692"},
+    {n:"Kiosco El Andino",w:"+56224247831"},
+    {n:"Maxikiosco",w:"+543854782949"},
+    {n:"Kiosco el 57",w:"+56226821185"},
+    {n:"El kiosco del comic",w:"+56984160451"},
+    {n:"Copy",w:"+54265715563838"},
+    {n:"Despensa Rosita",w:"+542664699315"},
+    {n:"Kiosco el pampeano",w:"+542664436658"},
+    {n:"El Casarense",w:"+542657659459"},
+    {n:"Kiosco La Rana",w:"+542664503067"},
+    {n:"Kiosco el Chiquito",w:"+541158395565"},
+    {n:"Kiosco olga",w:"+542664038893"},
+    {n:"Centro comercial paravati",w:"+542656470523"},
+    {n:"El Lolo",w:"+542664756393"},
+    {n:"kiosco city 1",w:"+542657304527"},
+    {n:"Kiosko los 5 hermanos",w:"+542664345899"},
+    {n:"Kiosco AyF",w:"+542665033669"},
+    {n:"Mini-Market FRATELLI",w:"+542665251675"},
+    {n:"Kiosco las 24 hs",w:"+542665100024"},
+    {n:"Maxikiosco sol del este",w:"+543462312753"},
+    {n:"Kiosco La Sombrilla",w:"+542656470198"},
+    {n:"Kiosco El Tano",w:"+542664681816"},
+    {n:"Maxikiosco Bauty",w:"+542665062121"},
+    {n:"Despensa Las Tres Dueñas",w:"+542664153172"},
+    {n:"DESPENSA FUSION",w:"+542664648677"},
+    {n:"Kiosco Toti",w:"+542664337779"},
+    {n:"La Aguada Kiosco",w:"+542664401417"},
+    {n:"Kiosco El Luis",w:"+542664851628"},
+    {n:"Kiosco Bloom",w:"+542954312646"},
+    {n:"Kiosco 412",w:"+542954603535"},
+    {n:"Kiosco Tapia",w:"+542954328836"},
+    {n:"Open Door 24",w:"+542954846580"},
+    {n:"Kiosco Emilie",w:"+542954434681"},
+    {n:"Kiosco Belgrano",w:"+542302321321"},
+    {n:"Kiosco Lucas",w:"+542953491237"},
+    {n:"Carli kiosco",w:"+542954656534"},
+    {n:"Maxikiosco elPampa",w:"+542302347777"},
+    {n:"Kiosco Bartolo",w:"+542954809197"},
+    {n:"Kiosco La Posta",w:"+542953410451"},
+    {n:"Kiosco Avenida",w:"+542954477205"},
+    {n:"Kiosco Superman",w:"+542954426563"},
+    {n:"KIOSCO Bartolito",w:"+542954536355"},
+    {n:"Kiosco Candela",w:"+542954533480"},
+    {n:"Maxi Kiosco Valentino",w:"+542302216622"},
+    {n:"Kiosco Centro",w:"+542954618187"},
+    {n:"Maxi Kiosco Al Paso",w:"+542925493311"},
+    {n:"MAXIKIOSCO LURO",w:"+542954457199"},
+    {n:"KIOSCO EL PASO",w:"+542954316715"},
+    {n:"Kiosco Lider",w:"+542954643847"},
+    {n:"De todo un poco",w:"+542954368127"},
+    {n:"maxi kiosco Pampa",w:"+542302532636"},
+    {n:"Pampa Drugstore",w:"+542644625046"},
+    {n:"Kiosco JJ",w:"+542954689093"},
+    {n:"Polirrubro M y M",w:"+542901413174"},
+    {n:"KIOSCO RENZO",w:"+542901421284"},
+    {n:"Milagros",w:"+542901558313"},
+    {n:"Merlin",w:"+542901433754"},
+    {n:"Multirubro Las Vegas",w:"+542964433665"},
+    {n:"Todo por ella",w:"+542964426308"}
+];
+
+let contactos = cargar();
+
+function cargar() {
+    try {
+        const d = localStorage.getItem("kioscos");
+        if (d) return JSON.parse(d);
+    } catch {}
+    const init = DATOS.map(d => ({nombre: d.n, whatsapp: d.w}));
+    localStorage.setItem("kioscos", JSON.stringify(init));
+    return init;
+}
+
+function guardar() { localStorage.setItem("kioscos", JSON.stringify(contactos)); }
+
+function renderizar() {
+    const q = document.getElementById("buscador").value.toLowerCase().trim();
+    const lista = q ? contactos.filter(c =>
+        c.nombre.toLowerCase().includes(q) || c.whatsapp.includes(q)
+    ) : contactos;
+
+    const tbody = document.getElementById("tbody");
+
+    if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-msg">
+            <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <p>No se encontraron contactos</p>
+        </td></tr>`;
+    } else {
+        tbody.innerHTML = lista.map((c, i) => {
+            const idx = contactos.indexOf(c);
+            const num = c.whatsapp.replace(/\s/g, "");
+            const url = `https://wa.me/${num}?text=${encodeURIComponent(MENSAJE)}`;
+            return `<tr>
+                <td>${i + 1}</td>
+                <td><strong>${esc(c.nombre)}</strong></td>
+                <td class="col-num">${esc(c.whatsapp)}</td>
+                <td class="acciones">
+                    <a href="${url}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                        <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.059 2.284 7.034L.789 23.492a.5.5 0 00.627.616l4.584-1.202A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-2.13 0-4.114-.655-5.764-1.77l-.407-.264-2.695.706.718-2.624-.294-.419A9.96 9.96 0 012 12C2 6.486 6.486 2 12 2s10 4.486 10 10-4.486 10-10 10z"/></svg>
+                        WhatsApp
+                    </a>
+                    <button class="btn btn-danger btn-sm" onclick="eliminar(${idx})">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                    </button>
+                </td>
+            </tr>`;
+        }).join("");
+    }
+
+    document.getElementById("contador").textContent = contactos.length;
+    document.getElementById("stats").textContent =
+        lista.length === contactos.length
+            ? `Mostrando ${contactos.length}`
+            : `${lista.length} de ${contactos.length}`;
+}
+
+function esc(s) {
+    const d = document.createElement("div");
+    d.textContent = s;
+    return d.innerHTML;
+}
+
+function abrirModal() {
+    document.getElementById("modal").classList.add("active");
+    const inp = document.getElementById("inputNombre");
+    inp.value = "";
+    document.getElementById("inputWhatsapp").value = "";
+    inp.focus();
+}
+
+function cerrarModal() { document.getElementById("modal").classList.remove("active"); }
+
+function agregar() {
+    const nombre = document.getElementById("inputNombre").value.trim();
+    const whatsapp = document.getElementById("inputWhatsapp").value.trim();
+    if (!nombre || !whatsapp) { alert("Completa ambos campos."); return; }
+    contactos.push({nombre, whatsapp});
+    guardar();
+    cerrarModal();
+    renderizar();
+}
+
+function eliminar(i) {
+    if (!confirm(`Eliminar "${contactos[i].nombre}"?`)) return;
+    contactos.splice(i, 1);
+    guardar();
+    renderizar();
+}
+
+function exportar() {
+    let txt = "LISTA DE KIOSCOS\n" + "=".repeat(40) + "\n";
+    contactos.forEach((c, i) => { txt += `${i+1}. ${c.nombre} - ${c.whatsapp}\n`; });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], {type: "text/plain;charset=utf-8"}));
+    a.download = "kioscos.txt";
+    a.click();
+    URL.revokeObjectURL(a.href);
+}
+
+function resetear() {
+    if (!confirm("Eliminar todos los contactos?")) return;
+    localStorage.removeItem("kioscos");
+    contactos = cargar();
+    renderizar();
+}
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarModal(); });
+document.getElementById("modal").addEventListener("click", function(e) { if (e.target === this) cerrarModal(); });
+
+renderizar();
+</script>
+
+</body>
+</html>
